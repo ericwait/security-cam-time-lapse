@@ -15,6 +15,8 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-29
+
 ### Added
 
 - Configurable container storage paths for full-resolution photos, WebP previews, and ephemeral MP4 renders in **Admin Console → Storage & Settings**, with write-permission validation and automatic existing-file migration.
@@ -25,37 +27,6 @@ All notable changes to this project are documented in this file.
 - On-demand H.264 (`yuv420p`) FFmpeg MP4 video export with selectable FPS (`10`/`24`/`30`/`60`), output resolution (`Native`/`4K`/`1080p`), optional per-frame historical timestamp watermark, live render progress, and automatic ephemeral TTL cache cleanup.
 - Containerized FastAPI + React/Vite + SQLite (WAL) application substrate with `/api/health` readiness reporting, Alembic schema migrations, and non-root single-image runtime packaging.
 
-### Changed
-
 ### Fixed
 
 - Added native Reolink HTTP/HTTPS CGI (`cmd=Login` / `cmd=Snap` / `cmd=Logout`) snapshot negotiation, self-signed TLS support for private LAN camera IPs, automatic `/Preview_01_main` RTSP fallback for bare camera hosts, and inline camera connection error feedback in the Admin Console.
-
-### Deprecated
-
-### Removed
-
-### Known Issues
-
-<!-- ============================================================
-     EXAMPLE RELEASE BLOCK — delete me once the first real release
-     replaces this with an actual entry.
-     ============================================================ -->
-
-## [0.1.0] - YYYY-MM-DD
-
-### Added
-
-- [FILL: first user-facing capability shipped in this release]
-
-### Changed
-
-### Fixed
-
-### Deprecated
-
-### Removed
-
-### Known Issues
-
-- [FILL: anything known-broken or out of scope, shipped anyway and disclosed]
