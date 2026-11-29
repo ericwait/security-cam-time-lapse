@@ -34,6 +34,7 @@ branches:
   # when develop is released to main, via the develop-to-main PR and the tag
   # that follows it (release.yml).
   develop:
+    regex: ^dev(elop)?(ment)?$
     # Every version computed on this branch carries the "alpha" pre-release
     # label, so a develop build reads as e.g. 0.2.0-alpha.7 — unmistakably a
     # pre-release, however far ahead of the last tag it is.
