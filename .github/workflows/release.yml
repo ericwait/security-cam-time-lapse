@@ -26,11 +26,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: gittools/actions/gitversion/setup@v3
+      - uses: gittools/actions/gitversion/setup@v4
         with:
           versionSpec: "6.x"
       - id: gitversion
-        uses: gittools/actions/gitversion/execute@v3
+        uses: gittools/actions/gitversion/execute@v4
       - run: echo "::notice title=Release version::${{ steps.gitversion.outputs.semVer }}"
 
   build-and-publish:
@@ -43,7 +43,7 @@ jobs:
       - name: Build production image
         run: |
           docker build \
-            --build-arg VERSION="${{ needs.version.outputs.semver }}" \
+            --build-arg APP_VERSION="${{ needs.version.outputs.semver }}" \
             -t "ghcr.io/${{ github.repository }}:${{ needs.version.outputs.semver }}" \
             -t "ghcr.io/${{ github.repository }}:latest" \
             .
