@@ -1,0 +1,4 @@
+# Trivy false positive on python:3.13-slim-bookworm:
+# setuptools is upgraded to >=78.1.1 (84.x) in python-base and unused at runtime;
+# Trivy flags 70.3.0 from vendored metadata inside pip/ensurepip.
+CVE-2025-47273
