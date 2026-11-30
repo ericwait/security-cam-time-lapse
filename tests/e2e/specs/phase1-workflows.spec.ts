@@ -209,7 +209,15 @@ test.describe.serial("Phase 1 Admin setup, Viewer playback, DST modes, and MP4 e
     await queryControls.getByLabel("Start date").fill("2026-02-25");
     await queryControls.getByLabel("End date").fill("2026-03-26");
     await page.getByTestId("dst-mode-select").selectOption("standard_offset");
-    await page.getByTestId("run-query-button").click();
+    await Promise.all([
+      page.waitForResponse(
+        (res) =>
+          res.url().includes("/api/timelapse/query") &&
+          res.request().method() === "POST" &&
+          res.status() === 200,
+      ),
+      page.getByTestId("run-query-button").click(),
+    ]);
 
     await expect(frameReadout).toContainText("Frame 1 of 30 — 2026-02-25 12:00:00 CST");
 
