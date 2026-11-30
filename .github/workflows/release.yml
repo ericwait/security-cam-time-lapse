@@ -43,7 +43,7 @@ jobs:
       - name: Build production image
         run: |
           docker build \
-            --build-arg VERSION="${{ needs.version.outputs.semver }}" \
+            --build-arg APP_VERSION="${{ needs.version.outputs.semver }}" \
             -t "ghcr.io/${{ github.repository }}:${{ needs.version.outputs.semver }}" \
             -t "ghcr.io/${{ github.repository }}:latest" \
             .

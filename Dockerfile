@@ -27,7 +27,7 @@ FROM frontend-dev AS frontend-build
 RUN npm run build
 
 # ==============================================================================
-# Stage 3: python-base — Patched Python 3.13 + FFmpeg + uv + non-root appuser
+# Stage 3: python-base — Patched Python 3.13 + FFmpeg + non-root appuser
 # ==============================================================================
 FROM python:3.13-slim-bookworm AS python-base
 
@@ -44,9 +44,7 @@ RUN apt-get update \
         curl \
         ffmpeg \
     && rm -rf /var/lib/apt/lists/* \
-    && python -m pip install --no-cache-dir --upgrade pip
-
-COPY --from=ghcr.io/astral-sh/uv:0.11.7 /uv /uvx /usr/local/bin/
+    && python -m pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1"
 
 RUN groupadd --gid 1000 appuser \
     && useradd --uid 1000 --gid 1000 --create-home --home-dir /home/appuser --shell /bin/bash appuser \
@@ -63,6 +61,8 @@ RUN groupadd --gid 1000 appuser \
 # ==============================================================================
 FROM python-base AS backend-dev
 
+COPY --from=ghcr.io/astral-sh/uv:0.11.7 /uv /uvx /usr/local/bin/
+
 WORKDIR /workspace
 
 COPY --chown=appuser:appuser pyproject.toml uv.lock README.md alembic.ini ./
@@ -76,25 +76,40 @@ EXPOSE 8000
 CMD ["uv", "run", "uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/workspace/backend"]
 
 # ==============================================================================
-# Stage 5: runtime — Non-root single-container production image (API + SPA)
+# Stage 5: backend-build — Build production venv (keeps uv out of runtime image)
 # ==============================================================================
-FROM python-base AS runtime
+FROM python-base AS backend-build
 
-ARG APP_VERSION=0.1.0-alpha
-ENV APP_VERSION=${APP_VERSION} \
-    UV_NO_DEV=1
+COPY --from=ghcr.io/astral-sh/uv:0.11.7 /uv /uvx /usr/local/bin/
 
+ENV UV_NO_DEV=1
 WORKDIR /workspace
 
 COPY --chown=appuser:appuser pyproject.toml uv.lock README.md alembic.ini ./
 COPY --chown=appuser:appuser backend/ ./backend/
-COPY --from=frontend-build --chown=appuser:appuser /workspace/frontend/dist /workspace/frontend/dist
 
 USER appuser
 RUN uv sync --frozen --no-dev
+
+# ==============================================================================
+# Stage 6: runtime — Non-root single-container production image (API + SPA)
+# ==============================================================================
+FROM python-base AS runtime
+
+ARG APP_VERSION=0.1.0-alpha
+ENV APP_VERSION=${APP_VERSION}
+
+WORKDIR /workspace
+
+COPY --from=backend-build --chown=appuser:appuser /home/appuser/.venv /home/appuser/.venv
+COPY --chown=appuser:appuser alembic.ini ./
+COPY --chown=appuser:appuser backend/ ./backend/
+COPY --from=frontend-build --chown=appuser:appuser /workspace/frontend/dist /workspace/frontend/dist
+
+USER appuser
 
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD curl -fsS http://127.0.0.1:8000/api/health || exit 1
 
-CMD ["uv", "run", "--no-sync", "uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
